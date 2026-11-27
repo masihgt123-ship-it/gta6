@@ -1,0 +1,38 @@
+name: Build GTA6 Guide APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
+
+      - name: Build and verify test APK
+        run: bash build-apk.sh
+
+      - name: Check APK alignment
+        run: '"$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 dist/GTA6-Guide-Test.apk'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GTA6-Guide-Test
+          path: dist/GTA6-Guide-Test.apk
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>راهنمای فارسی GTA 6</title>
+<style>
+  :root{color-scheme:dark;--bg:#100d1e;--panel:#201933;--line:#443557;--text:#fff6fc;--muted:#d6c8e2;--pink:#ffb7d8;--aqua:#9af3dd}
+  *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at top,#422447,var(--bg) 36rem);color:var(--text);font:1rem/1.85 system-ui,Tahoma,sans-serif}
+  main{max-width:56rem;margin:auto;padding:1rem 1rem 2.5rem}
+  .hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:end;min-height:clamp(16rem,44vw,26rem);padding:clamp(1rem,4vw,2rem);border:1px solid #73547b;border-radius:1.25rem;background:#392052;box-shadow:0 .75rem 2rem #0b071b90}
+  .hero img,.hero::after{position:absolute;inset:0;width:100%;height:100%;z-index:-1} .hero img{object-fit:cover;object-position:center 36%} .hero::after{content:"";background:linear-gradient(0deg,#140b25 0%,#140b25eb 15%,#140b2599 33%,#140b2500 72%)}
+  .hero p{margin-bottom:0} .hero .tag{display:table;border-radius:.4rem;padding:.16rem .48rem;background:#241533e8;font-size:.78rem;line-height:1.55} .hero h1 bdi{white-space:nowrap}
+  .scene{position:relative;isolation:isolate;overflow:hidden;margin:0 0 .8rem;border:1px solid var(--line);border-radius:.9rem;background:#201933}
+  .scene img{display:block;width:100%;height:clamp(8.2rem,25vw,13rem);object-fit:cover;object-position:center var(--focus,50%)} .scene figcaption{position:absolute;inset:auto 0 0;padding:1.4rem .8rem .35rem;background:linear-gradient(transparent,#100d1eeb);color:#fff6fc;font-size:.88rem}
+  @media(max-width:26rem){.hero{min-height:18rem}.hero img{object-position:54% 32%}.hero h1{font-size:clamp(1.44rem,6.3vw,1.8rem)}}
+  h1{margin:.15em 0;font-size:clamp(1.8rem,7vw,3rem);line-height:1.35} h2{margin:0 0 .5rem} h3{font-size:1.05rem;margin:0} p{margin:.35rem 0 .65rem} header p,footer,.muted{color:var(--muted)}
+  a{color:var(--aqua);text-underline-offset:.2em} nav{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0} nav a{border:1px solid var(--line);background:var(--panel);text-decoration:none;padding:.4rem .8rem;border-radius:.75rem}
+  input[type=search]{width:100%;font:inherit;background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:.75rem;padding:.65rem .85rem} :focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
+  section{margin-top:1.65rem} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:.65rem}
+  .card,.note{background:var(--panel);border:1px solid var(--line);border-radius:.85rem;padding:.8rem .9rem} .note{border-inline-start:.25rem solid var(--pink)} .tag{color:var(--pink);font-weight:bold} .card p:last-child{margin-bottom:0}
+  .tick{display:flex;gap:.55rem;align-items:center;min-height:2.75rem;cursor:pointer} .tick input{width:1.15rem;height:1.15rem;accent-color:var(--pink);flex:none;margin:0}
+  code{display:block;background:#150f24;color:var(--aqua);direction:ltr;unicode-bidi:isolate;text-align:center;border-radius:.5rem;padding:.4rem;font-size:1rem}
+  footer{margin-top:1.75rem;padding-top:1rem;border-top:1px solid var(--line);font-size:.9rem} [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <img src="media/cover.webp" alt="" width="1120" height="630" fetchpriority="high">
+    <div>
+      <div class="tag">راهنمای غیررسمی حالت داستانی · <bdi>PS5 / Xbox Series X|S</bdi></div>
+      <h1>راهنمای فارسی <bdi>GTA 6</bdi></h1>
+      <p>از شروع داستان تا پول‌درآوردن و کدهای بعد از پایان بازی</p>
+    </div>
+  </header>
+  <nav aria-label="بخش‌های راهنما">
+    <a href="#story">ماموریت‌ها</a><a href="#money">پول‌درآوردن</a><a href="#cheats">کدهای چیت</a><a href="#map">نقشه</a>
+  </nav>
+  <div id="search-box" hidden>
+    <label for="search">جست‌وجو در راهنما</label>
+    <input id="search" type="search" placeholder="مثلاً: ماشین، پول یا Kingfishers" autocomplete="off">
+    <p id="empty" class="note" role="status" hidden>چیزی پیدا نشد. عبارت کوتاه‌تری بنویس یا جست‌وجو را پاک کن.</p>
+  </div>
+
+  <section id="story">
+    <h2>ماموریت‌ها: الان چی‌کار کنم؟</h2>
+    <figure class="scene" style="--focus:56%"><img src="media/keys.webp" alt="هواپیمای کوچک بر فراز جزایر و پل‌های ساحلی" width="780" height="439" loading="lazy" decoding="async"><figcaption>لئونیدا کیز · <bdi>Leonida Keys</bdi></figcaption></figure>
+    <p class="muted" id="progress" hidden></p>
+    <div class="grid">
+      <article class="card" data-entry><h3>فصل ۱ · شروع در Keys</h3><p>در <bdi>Gone Fishing</bdi>، هدف روی مینی‌مپ را دنبال کن و کنترل قایق را یاد بگیر. در <bdi>Just a Scratch</bdi> ماشین را به تعمیرگاه Joey ببر. در <bdi>Buck Me</bdi> حساب درون بازی را باز کن.</p><label class="tick"><input id="c1" type="checkbox"> فصل ۱ را تمام کردم</label></article>
+      <article class="card" data-entry><h3>فصل ۲ · Port Gellhorn</h3><p>اگر ماموریت <bdi>Moses</bdi> روی نقشه آمده، یک ماشین به تعمیرگاهش ببر. برای درآوردن پول بین ماموریت‌های اصلی، فروش ماشین را امتحان کن.</p><label class="tick"><input id="c2" type="checkbox"> فصل ۲ را تمام کردم</label></article>
+      <article class="card" data-entry><h3>فصل ۳ · ورود به Vice City</h3><p>در <bdi>Welcome to Vice City</bdi>، به <bdi>Jack of Hearts</bdi> برو و Dre’Quan را پیدا کن. بعد، ماموریت‌های اصلی فعال روی نقشه را دنبال کن.</p><label class="tick"><input id="c3" type="checkbox"> فصل ۳ را تمام کردم</label></article>
+      <article class="card" data-entry><h3>فصل ۴ · Vice Beach</h3><p>در <bdi>Ocean Beach</bdi> به <bdi>Y Hotel</bdi> برو. وقتی به <bdi>Company Cars</bdi> رسیدی، با مسئول پذیرش در لابی حرف بزن.</p><label class="tick"><input id="c4" type="checkbox"> فصل ۴ را تمام کردم</label></article>
+      <article class="card" data-entry><h3>فصل ۵ · پایان داستان</h3><p>پیش از شروع ماموریت پایانی یک ذخیرهٔ دستی جدا بساز. بعد از پایان داستان، منوی <bdi>Progress → Cheats</bdi> را بررسی کن.</p><label class="tick"><input id="c5" type="checkbox"> داستان را تمام کردم</label></article>
+      <article class="card" data-entry><h3>اگر در ماموریتی گیر کردی</h3><p>از <bdi>Settings → Gameplay → Accessibility</bdi> می‌توانی گزینه‌هایی مثل ساده‌سازی مینی‌گیم‌ها را امتحان کنی. <a href="https://www.ign.com/wikis/gta-6/Walkthrough">راهنمای کامل ماموریت‌ها (حاوی اسپویل)</a></p></article>
+    </div>
+  </section>
+
+  <section id="money">
+    <h2>پول‌درآوردن بدون چیت</h2>
+    <figure class="scene" style="--focus:48%"><img src="media/gellhorn.webp" alt="تابلوی متل روشن در کنار جاده‌ای در غروب" width="780" height="439" loading="lazy" decoding="async"><figcaption>پورت گل‌هورن · <bdi>Port Gellhorn</bdi></figcaption></figure>
+    <div class="grid">
+      <article class="card" data-entry><h3>۱. کلبه‌های Kingfishers</h3><p><span class="tag">اوایل بازی · حدود ۲٬۰۰۰ دلار</span></p><p>در شمال‌غرب <bdi>Key Lento</bdi> دنبال <bdi>Kingfishers: Fishing Shacks</bdi> بگرد. پول و اقلام قابل‌فروش اردوگاه را بردار و پیشنهاد خرید Brian و Donnie را روی نقشه مقایسه کن.</p></article>
+      <article class="card" data-entry><h3>۲. محموله‌های گمشدهٔ Cal</h3><p><span class="tag">فصل ۱ · حدود ۹۰۰ دلار برای هر محموله</span></p><p>بعد از <bdi>Clean Up After Donnie</bdi>، چهار محل پیشنهادی Cal را روی نقشه پیدا کن. برای مسیرهای گِلی، ماشین آفرود بردار و محموله‌ها را بعد از جمع‌آوری بفروش.</p></article>
+      <article class="card" data-entry><h3>۳. فروش ماشین به Moses</h3><p><span class="tag">از فصل ۲ · درآمد متغیر</span></p><p>بعد از آشنایی با Moses در <bdi>Port Gellhorn</bdi>، ماشین‌های قابل‌فروش را برایش ببر. درآمد به خودرو بستگی دارد.</p></article>
+      <article class="card" data-entry><h3>۴. ماموریت‌های بانک در Ocean Beach</h3><p><span class="tag">فصل ۴ · برای پول بیشتر</span></p><p>وقتی فرصت‌های بانکی باز شدند، در نقشه دنبال <bdi>Bank Jobs</bdi> و <bdi>Big Bank Jobs</bdi> بگرد؛ <bdi>Shorefront</bdi> و <bdi>Fleeca</bdi> از گزینه‌های گزارش‌شده‌اند.</p></article>
+      <article class="card" data-entry><h3>پولت را نگه دار · BuckMe</h3><p>بعد از باز کردن حساب، با ابزار پیدا کردن ATM در <bdi>BuckMe</bdi> پول نقدت را واریز کن تا با شکست شخصیت از دست نرود. اولین هدف پس‌انداز ۵٬۰۰۰ دلار است.</p></article>
+    </div>
+  </section>
+
+  <section id="cheats">
+    <h2>کدهای چیت منتخب</h2>
+    <figure class="scene" style="--focus:54%"><img src="media/neon.webp" alt="پمپ بنزین با چراغ‌های نئونی در غروب وایس‌سیتی" width="780" height="439" loading="lazy" decoding="async"><figcaption>چراغ‌های وایس‌سیتی · <bdi>Vice City</bdi></figcaption></figure>
+    <p class="note">اول داستان را تمام کن و در <bdi>Progress → Cheats</bdi> شرط باز شدن کد را ببین. بعد، با ↑ روی دکمهٔ جهت‌نما گوشی داخل بازی را باز کن؛ <bdi>L1 + R1</bdi> روی PS5 یا <bdi>LB + RB</bdi> روی Xbox را نگه دار و فلش‌ها را <strong>از چپ به راست</strong> وارد کن. قبل از چیت ذخیره کن: هنگام استفاده، ذخیره و تروفی یا اچیومنت غیرفعال می‌شوند.</p>
+    <div class="grid">
+      <article class="card" data-entry><h3>پول · ۲۵۰٬۰۰۰ دلار</h3><p>پس از پایان داستان؛ برای پولی که بتوانی ذخیره کنی، روش‌های بخش پول را برو.</p><code dir="ltr">↑ → ↓ ← ↑ ← ↓ →</code></article>
+      <article class="card" data-entry><h3>جلیقهٔ ضدگلوله · Body Armor</h3><p>شرط باز شدن: ۱۰۰ تمرین ورزشی داخل بازی.</p><code dir="ltr">↓ ↑ ← ↑ ↑ ↑ ↑ ↑ ↓ ↓</code></article>
+      <article class="card" data-entry><h3>تغییر آب‌وهوا · Cycle Weather</h3><p>شرط باز شدن: نمایان کردن کل نقشه.</p><code dir="ltr">↓ → ↑ ↓ → ↑ →</code></article>
+      <article class="card" data-entry><h3>احضار موتور · Maibatsu Boomazoom</h3><p>شرط باز شدن: ۵ چالش خرید داخل بازی.</p><code dir="ltr">← ↑ → ↓ ← ← ↑ ←</code></article>
+    </div>
+  </section>
+
+  <section id="map">
+    <h2>نقشهٔ Leonida</h2>
+    <figure class="scene" style="--focus:58%"><img src="media/marina.webp" alt="قایق‌ها در بندرگاه و آسمان‌خراش‌های وایس‌سیتی" width="780" height="439" loading="lazy" decoding="async"><figcaption>بندرگاه وایس‌سیتی · <bdi>Vice City</bdi></figcaption></figure>
+    <p class="card" data-entry><a href="https://www.ign.com/maps/gta-6/leonida">باز کردن نقشهٔ تعاملی Leonida در IGN</a> (آنلاین). اسم انگلیسی جاهای بالا را روی نقشه پیدا کن.</p>
+  </section>
+  <footer>خود راهنما آفلاین است؛ لینک‌ها اینترنت می‌خواهند. منابع: <a href="https://www.ign.com/wikis/gta-6/Best_Ways_to_Make_Money_Early">پول اول بازی</a> · <a href="https://www.ign.com/wikis/gta-6/Chapter_4_Walkthrough_and_Guide">فصل ۴</a> · <a href="https://www.ign.com/wikis/gta-6/Cheats">چیت‌های IGN</a> · <a href="https://www.redbull.com/au-en/gta-6-cheat-codes">شرط چیت پول</a><br>عکس‌ها: <a href="https://www.rockstargames.com/VI/media/artwork-wallpapers">پوستر رسمی</a> و <a href="https://www.rockstargames.com/VI/media/screenshots">اسکرین‌شات‌های رسمی</a> © Rockstar Games / Take-Two Interactive. این راهنما وابسته به راک‌استار نیست.</footer>
+</main>
+<script>
+  const search = document.querySelector('#search');
+  const cards = [...document.querySelectorAll('[data-entry]')];
+  const groups = [...document.querySelectorAll('main > section')];
+  const normalize = text => text.toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/\u200c/g,' ').replace(/[۰-۹]/g,d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/(\d)[,٬](?=\d)/g,'$1');
+  function filter() {
+    const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+    cards.forEach(card => { card.hidden = !words.every(word => normalize(card.textContent).includes(word)); });
+    groups.forEach(group => { group.hidden = !group.querySelector('[data-entry]:not([hidden])'); });
+    document.querySelector('#empty').hidden = cards.some(card => !card.hidden);
+  }
+  document.querySelector('#search-box').hidden = false;
+  search.addEventListener('input', filter);
+  document.querySelector('nav').addEventListener('click', event => {
+    if (event.target.closest('a')) { search.value = ''; filter(); }
+  });
+  filter();
+
+  const ticks = [...document.querySelectorAll('.tick input')];
+  const progress = document.querySelector('#progress');
+  const key = 'gta6-guide-chapters-v1';
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(key)) || []; } catch {}
+  function showProgress() {
+    const count = ticks.filter(tick => tick.checked).length.toLocaleString('fa-IR');
+    progress.textContent = `پیشرفت ثبت‌شده: ${count} از ۵ فصل`;
+  }
+  ticks.forEach(tick => {
+    tick.checked = Array.isArray(saved) && saved.includes(tick.id);
+    tick.addEventListener('change', () => {
+      showProgress();
+      try { localStorage.setItem(key, JSON.stringify(ticks.filter(t => t.checked).map(t => t.id))); }
+      catch { progress.textContent += ' — ذخیره در این مرورگر در دسترس نیست.'; }
+    });
+  });
+  showProgress();
+  progress.hidden = false;
+</script>
+</body>
+</html>

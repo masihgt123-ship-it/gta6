@@ -14,14 +14,14 @@
   .scene{position:relative;isolation:isolate;overflow:hidden;margin:0 0 .8rem;border:1px solid var(--line);border-radius:.9rem;background:#201933}
   .scene img{display:block;width:100%;height:clamp(8.2rem,25vw,13rem);object-fit:cover;object-position:center var(--focus,50%)} .scene figcaption{position:absolute;inset:auto 0 0;padding:1.4rem .8rem .35rem;background:linear-gradient(transparent,#100d1eeb);color:#fff6fc;font-size:.88rem}
   @media(max-width:26rem){.hero{min-height:18rem}.hero img{object-position:54% 32%}.hero h1{font-size:clamp(1.44rem,6.3vw,1.8rem)}}
-  h1{margin:.15em 0;font-size:clamp(1.8rem,7vw,3rem);line-height:1.35} h2{margin:0 0 .5rem} h3{font-size:1.05rem;margin:0} p{margin:.35rem 0 .65rem} header p,footer,.muted{color:var(--muted)}
+  h1{margin:.15em 0;font-size:clamp(1.8rem,7vw,3rem);line-height:1.35} h2{margin:0 0 .5rem} h3{font-size:1.05rem;margin:0} p{margin:.35rem 0 .65rem} header p,.muted{color:var(--muted)}
   a{color:var(--aqua);text-underline-offset:.2em} nav{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0} nav a{border:1px solid var(--line);background:var(--panel);text-decoration:none;padding:.4rem .8rem;border-radius:.75rem}
   input[type=search]{width:100%;font:inherit;background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:.75rem;padding:.65rem .85rem} :focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
   section{margin-top:1.65rem} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:.65rem}
   .card,.note{background:var(--panel);border:1px solid var(--line);border-radius:.85rem;padding:.8rem .9rem} .note{border-inline-start:.25rem solid var(--pink)} .tag{color:var(--pink);font-weight:bold} .card p:last-child{margin-bottom:0}
   .tick{display:flex;gap:.55rem;align-items:center;min-height:2.75rem;cursor:pointer} .tick input{width:1.15rem;height:1.15rem;accent-color:var(--pink);flex:none;margin:0}
   code{display:block;background:#150f24;color:var(--aqua);direction:ltr;unicode-bidi:isolate;text-align:center;border-radius:.5rem;padding:.4rem;font-size:1rem}
-  footer{margin-top:1.75rem;padding-top:1rem;border-top:1px solid var(--line);font-size:.9rem} [hidden]{display:none!important}
+  [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -35,7 +35,7 @@
     </div>
   </header>
   <nav aria-label="بخش‌های راهنما">
-    <a href="#story">ماموریت‌ها</a><a href="#money">پول‌درآوردن</a><a href="#cheats">کدهای چیت</a><a href="#map">نقشه</a>
+    <a href="#story">ماموریت‌ها</a><a href="#money">پول‌درآوردن</a><a href="#cheats">کدهای چیت</a>
   </nav>
   <div id="search-box" hidden>
     <label for="search">جست‌وجو در راهنما</label>
@@ -80,13 +80,8 @@
       <article class="card" data-entry><h3>احضار موتور · Maibatsu Boomazoom</h3><p>شرط باز شدن: ۵ چالش خرید داخل بازی.</p><code dir="ltr">← ↑ → ↓ ← ← ↑ ←</code></article>
     </div>
   </section>
-
-  <section id="map">
-    <h2>نقشهٔ Leonida</h2>
-    <figure class="scene" style="--focus:58%"><img src="media/marina.webp" alt="قایق‌ها در بندرگاه و آسمان‌خراش‌های وایس‌سیتی" width="780" height="439" loading="lazy" decoding="async"><figcaption>بندرگاه وایس‌سیتی · <bdi>Vice City</bdi></figcaption></figure>
-    <p class="card" data-entry><a href="https://www.ign.com/maps/gta-6/leonida">باز کردن نقشهٔ تعاملی Leonida در IGN</a> (آنلاین). اسم انگلیسی جاهای بالا را روی نقشه پیدا کن.</p>
-  </section>
-  <footer>خود راهنما آفلاین است؛ لینک‌ها اینترنت می‌خواهند. منابع: <a href="https://www.ign.com/wikis/gta-6/Best_Ways_to_Make_Money_Early">پول اول بازی</a> · <a href="https://www.ign.com/wikis/gta-6/Chapter_4_Walkthrough_and_Guide">فصل ۴</a> · <a href="https://www.ign.com/wikis/gta-6/Cheats">چیت‌های IGN</a> · <a href="https://www.redbull.com/au-en/gta-6-cheat-codes">شرط چیت پول</a><br>عکس‌ها: <a href="https://www.rockstargames.com/VI/media/artwork-wallpapers">پوستر رسمی</a> و <a href="https://www.rockstargames.com/VI/media/screenshots">اسکرین‌شات‌های رسمی</a> © Rockstar Games / Take-Two Interactive. این راهنما وابسته به راک‌استار نیست.</footer>
+  <!-- منابع راهنما: https://www.ign.com/wikis/gta-6/Best_Ways_to_Make_Money_Early ، https://www.ign.com/wikis/gta-6/Chapter_4_Walkthrough_and_Guide ، https://www.ign.com/wikis/gta-6/Cheats ، https://www.redbull.com/au-en/gta-6-cheat-codes
+       تصاویر: https://www.rockstargames.com/VI/media/artwork-wallpapers و https://www.rockstargames.com/VI/media/screenshots © Rockstar Games / Take-Two Interactive. این راهنما وابسته به راک‌استار نیست. -->
 </main>
 <script>
   const search = document.querySelector('#search');

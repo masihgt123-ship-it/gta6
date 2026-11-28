@@ -81,7 +81,7 @@ jobs:
           fi
           unset GTA6_KEYSTORE_BASE64
           if ! keytool -list -keystore "$work/gta6-release.jks" -storetype JKS \
-              -storepass:env GTA6_KEYSTORE_PASSWORD -alias gta6-release > /dev/null 2>&1; then
+              -storepass:env GTA6_KEYSTORE_PASSWORD -alias gta6-release; then
             echo '::error::Cannot open the JKS with the saved password and alias gta6-release.'
             exit 1
           fi

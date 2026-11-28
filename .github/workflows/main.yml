@@ -1,67 +1,55 @@
-name: Create GTA6 release key (one time)
+name: Build GTA6 Guide APK
 
 on:
   workflow_dispatch:
-    inputs:
-      confirmation:
-        description: 'Type CREATE only if GTA6 has no release key yet'
-        required: true
-        type: string
+  push:
+    branches: [main]
 
 permissions:
   contents: read
 
-concurrency:
-  group: gta6-create-release-key
-  cancel-in-progress: false
-
 jobs:
-  create-key:
-    if: >-
-      github.repository == 'masihgt123-ship-it/gta6-signing' &&
-      github.event.repository.private == true &&
-      github.ref_type == 'branch' &&
-      github.ref_name == github.event.repository.default_branch &&
-      inputs.confirmation == 'CREATE'
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-
+    timeout-minutes: 15
     steps:
-      - name: Generate and verify the GTA6 signing key
-        shell: bash
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.GTA6_KEYSTORE_PASSWORD }}
-        run: |
-          set -euo pipefail
-          if (( ${#KEYSTORE_PASSWORD} < 12 )); then
-            echo '::error::Set GTA6_KEYSTORE_PASSWORD in this private repository to a strong password of at least 12 characters.'
-            exit 1
-          fi
-
-          umask 077
-          export_dir="$RUNNER_TEMP/gta6-signing-export"
-          mkdir -p "$export_dir"
-          keystore="$export_dir/gta6-release.p12"
-
-          keytool -genkeypair -keystore "$keystore" -storetype PKCS12 \
-            -storepass:env KEYSTORE_PASSWORD -keypass:env KEYSTORE_PASSWORD \
-            -alias gta6-release -keyalg RSA -keysize 3072 -validity 10000 \
-            -dname 'CN=GTA6 Persian Fan Guide'
-
-          keytool -list -keystore "$keystore" -storetype PKCS12 \
-            -storepass:env KEYSTORE_PASSWORD -alias gta6-release >/dev/null
-
-          base64 -w 0 "$keystore" > "$export_dir/GTA6_KEYSTORE_BASE64.txt"
-
-      - name: Save backup in the private repository
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/checkout@v4
         with:
-          name: gta6-private-key-${{ github.run_id }}
-          path: ${{ runner.temp }}/gta6-signing-export/
-          if-no-files-found: error
-          retention-days: 1
+          persist-credentials: false
 
-      - name: Remove runner copies
-        if: always()
-        shell: bash
-        run: rm -rf -- "$RUNNER_TEMP/gta6-signing-export"
+      - name: Prepare files from repository root
+        run: |
+          mkdir -p media android/res/drawable
+          cp -- {cover,gellhorn,keys,marina,neon}.webp media/
+          cp -- AndroidManifest.xml MainActivity.java pack.py android/
+          cat > android/res/drawable/ic_guide.xml <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#251436" android:pathData="M0,0H108V108H0Z" />
+              <path android:fillColor="#FFB7D8" android:pathData="M54,20A23,23 0,1 1,53.9 20Z" />
+              <path android:fillColor="#46225B" android:pathData="M0,60L23,52L38,62L56,56L72,64L91,54L108,60V108H0Z" />
+              <path android:fillColor="#9AF3DD" android:pathData="M21,67H87V71H21ZM34,77H74V81H34ZM46,87H62V91H46Z" />
+          </vector>
+          XML
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
+
+      - name: Build and verify test APK
+        run: bash build-apk.sh
+
+      - name: Check APK alignment
+        run: '"$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 dist/GTA6-Guide-Test.apk'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GTA6-Guide-Test
+          path: dist/GTA6-Guide-Test.apk
+          if-no-files-found: error
+          retention-days: 14

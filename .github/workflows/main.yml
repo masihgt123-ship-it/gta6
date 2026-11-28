@@ -1,67 +1,92 @@
-name: Create GTA6 release key (one time)
+name: Create GTA6 JKS (encrypted download)
 
 on:
   workflow_dispatch:
     inputs:
-      confirmation:
-        description: 'Type CREATE only if GTA6 has no release key yet'
+      backup_public_key:
+        description: 'Paste the public key from GTA6-Key-Helper.html'
         required: true
         type: string
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
-  group: gta6-create-release-key
+  group: gta6-release-key
   cancel-in-progress: false
 
 jobs:
   create-key:
     if: >-
-      github.repository == 'masihgt123-ship-it/gta6-signing' &&
-      github.event.repository.private == true &&
+      github.repository == 'masihgt123-ship-it/gta6' &&
+      github.actor == 'masihgt123-ship-it' &&
+      github.triggering_actor == 'masihgt123-ship-it' &&
       github.ref_type == 'branch' &&
-      github.ref_name == github.event.repository.default_branch &&
-      inputs.confirmation == 'CREATE'
+      github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 5
-
     steps:
-      - name: Generate and verify the GTA6 signing key
+      - name: Create JKS and encrypt it for the owner
         shell: bash
         env:
           KEYSTORE_PASSWORD: ${{ secrets.GTA6_KEYSTORE_PASSWORD }}
+          BACKUP_PUBLIC_KEY: ${{ inputs.backup_public_key }}
         run: |
           set -euo pipefail
           if [[ -z "${KEYSTORE_PASSWORD:-}" ]] || (( ${#KEYSTORE_PASSWORD} < 12 )); then
-            echo '::error::Set GTA6_KEYSTORE_PASSWORD in this private repository to a strong password of at least 12 characters.'
+            echo '::error::Set a strong GTA6_KEYSTORE_PASSWORD of at least 12 characters in repository Secrets.'
             exit 1
           fi
 
           umask 077
-          export_dir="$RUNNER_TEMP/gta6-signing-export"
-          mkdir -p "$export_dir"
-          keystore="$export_dir/gta6-release.jks"
+          work=$(mktemp -d "$RUNNER_TEMP/gta6-key.XXXXXXXX")
+          trap 'rm -rf -- "$work"' EXIT
 
-          keytool -genkeypair -keystore "$keystore" -storetype JKS \
+          keytool -genkeypair -keystore "$work/gta6-release.jks" -storetype JKS \
             -storepass:env KEYSTORE_PASSWORD -keypass:env KEYSTORE_PASSWORD \
             -alias gta6-release -keyalg RSA -keysize 3072 -validity 10000 \
-            -dname 'CN=GTA6 Persian Fan Guide'
+            -dname 'CN=GTA6 Persian Fan Guide' >"$work/keytool.log" 2>&1 || {
+              echo '::error::Could not create the JKS. Check the keystore secret.'
+              exit 1
+            }
 
-          keytool -list -keystore "$keystore" -storetype JKS \
-            -storepass:env KEYSTORE_PASSWORD -alias gta6-release >/dev/null
+          keytool -list -keystore "$work/gta6-release.jks" -storetype JKS \
+            -storepass:env KEYSTORE_PASSWORD -alias gta6-release >/dev/null 2>&1
 
-          base64 -w 0 "$keystore" > "$export_dir/GTA6_KEYSTORE_BASE64.txt"
+          node - "$work/gta6-release.jks" "$RUNNER_TEMP/gta6-jks.encrypted.json" <<'NODE'
+          const fs = require('node:fs');
+          const c = require('node:crypto');
+          try {
+            const publicKey = c.createPublicKey({
+              key: Buffer.from(process.env.BACKUP_PUBLIC_KEY.trim(), 'base64'),
+              format: 'der', type: 'spki'
+            });
+            if (publicKey.asymmetricKeyType !== 'rsa' || publicKey.asymmetricKeyDetails.modulusLength !== 3072) {
+              throw new Error('Unexpected backup public key');
+            }
+            const key = c.randomBytes(32);
+            const iv = c.randomBytes(12);
+            const cipher = c.createCipheriv('aes-256-gcm', key, iv);
+            cipher.setAAD(Buffer.from('GTA6 JKS Backup v1'));
+            const ciphertext = Buffer.concat([
+              cipher.update(fs.readFileSync(process.argv[2])), cipher.final(), cipher.getAuthTag()
+            ]);
+            const wrapped = c.publicEncrypt({
+              key: publicKey, padding: c.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256'
+            }, key);
+            fs.writeFileSync(process.argv[3], JSON.stringify({
+              v: 1, key: wrapped.toString('base64'), iv: iv.toString('base64'),
+              ciphertext: ciphertext.toString('base64')
+            }), { flag: 'wx', mode: 0o600 });
+          } catch {
+            console.error('::error::Paste only the public key from GTA6-Key-Helper.html.');
+            process.exit(1);
+          }
+          NODE
 
-      - name: Save backup in the private repository
+      - name: Upload encrypted backup only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: gta6-private-key-${{ github.run_id }}
-          path: ${{ runner.temp }}/gta6-signing-export/
+          name: GTA6-JKS-encrypted
+          path: ${{ runner.temp }}/gta6-jks.encrypted.json
           if-no-files-found: error
           retention-days: 1
-
-      - name: Remove runner copies
-        if: always()
-        shell: bash
-        run: rm -rf -- "$RUNNER_TEMP/gta6-signing-export"

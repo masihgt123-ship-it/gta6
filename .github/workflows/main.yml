@@ -1,92 +1,102 @@
-name: Create GTA6 JKS (encrypted download)
+name: Build signed GTA6 release APK
 
 on:
   workflow_dispatch:
-    inputs:
-      backup_public_key:
-        description: 'Paste the public key from GTA6-Key-Helper.html'
-        required: true
-        type: string
 
-permissions: {}
-
-concurrency:
-  group: gta6-release-key
-  cancel-in-progress: false
+permissions:
+  contents: read
 
 jobs:
-  create-key:
+  release:
     if: >-
       github.repository == 'masihgt123-ship-it/gta6' &&
       github.actor == 'masihgt123-ship-it' &&
       github.triggering_actor == 'masihgt123-ship-it' &&
-      github.ref_type == 'branch' &&
-      github.ref_name == github.event.repository.default_branch
+      github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
-      - name: Create JKS and encrypt it for the owner
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
+
+      - name: Build and align unsigned APK
         shell: bash
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.GTA6_KEYSTORE_PASSWORD }}
-          BACKUP_PUBLIC_KEY: ${{ inputs.backup_public_key }}
         run: |
           set -euo pipefail
-          if [[ -z "${KEYSTORE_PASSWORD:-}" ]] || (( ${#KEYSTORE_PASSWORD} < 12 )); then
-            echo '::error::Set a strong GTA6_KEYSTORE_PASSWORD of at least 12 characters in repository Secrets.'
+          : "${ANDROID_HOME:?Android SDK is missing}"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          platform="$ANDROID_HOME/platforms/android-35/android.jar"
+          work=$(mktemp -d "$RUNNER_TEMP/gta6-build.XXXXXXXX")
+          trap 'rm -rf -- "$work"' EXIT
+          mkdir -p "$work/assets/media" "$work/classes" "$work/dex" "$work/res/drawable"
+          cp -- index.html "$work/assets/"
+          cp -- {cover,gellhorn,keys,marina,neon}.webp "$work/assets/media/"
+          cat > "$work/res/drawable/ic_guide.xml" <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#251436" android:pathData="M0,0H108V108H0Z" />
+              <path android:fillColor="#FFB7D8" android:pathData="M54,20A23,23 0,1 1,53.9 20Z" />
+              <path android:fillColor="#46225B" android:pathData="M0,60L23,52L38,62L56,56L72,64L91,54L108,60V108H0Z" />
+              <path android:fillColor="#9AF3DD" android:pathData="M21,67H87V71H21ZM34,77H74V81H34ZM46,87H62V91H46Z" />
+          </vector>
+          XML
+          "$tools/aapt2" compile --dir "$work/res" -o "$work/resources.zip"
+          "$tools/aapt2" link -I "$platform" --manifest AndroidManifest.xml \
+            -A "$work/assets" -o "$work/resources.apk" "$work/resources.zip"
+          javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$platform" \
+            -d "$work/classes" MainActivity.java
+          "$tools/d8" --release --min-api 26 --lib "$platform" --output "$work/dex" \
+            "$work/classes/org/leonidafan/guidefa/"*.class
+          python3 pack.py "$work/resources.apk" "$work/dex/classes.dex" "$work/unsigned.apk"
+          "$tools/zipalign" -f 4 "$work/unsigned.apk" "$RUNNER_TEMP/gta6-unsigned-aligned.apk"
+
+      - name: Sign and verify release APK
+        shell: bash
+        env:
+          GTA6_KEYSTORE_BASE64: ${{ secrets.GTA6_KEYSTORE_BASE64 }}
+          GTA6_KEYSTORE_PASSWORD: ${{ secrets.GTA6_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$GTA6_KEYSTORE_BASE64" || -z "$GTA6_KEYSTORE_PASSWORD" ]]; then
+            echo '::error::Set both GTA6_KEYSTORE_BASE64 and GTA6_KEYSTORE_PASSWORD in repository secrets.'
             exit 1
           fi
-
           umask 077
-          work=$(mktemp -d "$RUNNER_TEMP/gta6-key.XXXXXXXX")
+          work=$(mktemp -d "$RUNNER_TEMP/gta6-sign.XXXXXXXX")
           trap 'rm -rf -- "$work"' EXIT
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          if ! printf '%s' "$GTA6_KEYSTORE_BASE64" | tr -d '\r\n' | base64 --decode > "$work/gta6-release.jks"; then
+            echo '::error::GTA6_KEYSTORE_BASE64 is not complete or valid Base64.'
+            exit 1
+          fi
+          unset GTA6_KEYSTORE_BASE64
+          if ! keytool -list -keystore "$work/gta6-release.jks" -storetype JKS \
+              -storepass:env GTA6_KEYSTORE_PASSWORD -alias gta6-release > /dev/null 2>&1; then
+            echo '::error::Cannot open the JKS with the saved password and alias gta6-release.'
+            exit 1
+          fi
+          mkdir -p dist
+          "$tools/apksigner" sign --ks "$work/gta6-release.jks" --ks-type JKS \
+            --ks-pass env:GTA6_KEYSTORE_PASSWORD --key-pass env:GTA6_KEYSTORE_PASSWORD --ks-key-alias gta6-release \
+            --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false \
+            --out dist/GTA6-Guide-Release.apk "$RUNNER_TEMP/gta6-unsigned-aligned.apk"
+          unset GTA6_KEYSTORE_PASSWORD
+          "$tools/apksigner" verify --verbose --print-certs dist/GTA6-Guide-Release.apk
+          "$tools/zipalign" -c 4 dist/GTA6-Guide-Release.apk
 
-          keytool -genkeypair -keystore "$work/gta6-release.jks" -storetype JKS \
-            -storepass:env KEYSTORE_PASSWORD -keypass:env KEYSTORE_PASSWORD \
-            -alias gta6-release -keyalg RSA -keysize 3072 -validity 10000 \
-            -dname 'CN=GTA6 Persian Fan Guide' >"$work/keytool.log" 2>&1 || {
-              echo '::error::Could not create the JKS. Check the keystore secret.'
-              exit 1
-            }
-
-          keytool -list -keystore "$work/gta6-release.jks" -storetype JKS \
-            -storepass:env KEYSTORE_PASSWORD -alias gta6-release >/dev/null 2>&1
-
-          node - "$work/gta6-release.jks" "$RUNNER_TEMP/gta6-jks.encrypted.json" <<'NODE'
-          const fs = require('node:fs');
-          const c = require('node:crypto');
-          try {
-            const publicKey = c.createPublicKey({
-              key: Buffer.from(process.env.BACKUP_PUBLIC_KEY.trim(), 'base64'),
-              format: 'der', type: 'spki'
-            });
-            if (publicKey.asymmetricKeyType !== 'rsa' || publicKey.asymmetricKeyDetails.modulusLength !== 3072) {
-              throw new Error('Unexpected backup public key');
-            }
-            const key = c.randomBytes(32);
-            const iv = c.randomBytes(12);
-            const cipher = c.createCipheriv('aes-256-gcm', key, iv);
-            cipher.setAAD(Buffer.from('GTA6 JKS Backup v1'));
-            const ciphertext = Buffer.concat([
-              cipher.update(fs.readFileSync(process.argv[2])), cipher.final(), cipher.getAuthTag()
-            ]);
-            const wrapped = c.publicEncrypt({
-              key: publicKey, padding: c.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256'
-            }, key);
-            fs.writeFileSync(process.argv[3], JSON.stringify({
-              v: 1, key: wrapped.toString('base64'), iv: iv.toString('base64'),
-              ciphertext: ciphertext.toString('base64')
-            }), { flag: 'wx', mode: 0o600 });
-          } catch {
-            console.error('::error::Paste only the public key from GTA6-Key-Helper.html.');
-            process.exit(1);
-          }
-          NODE
-
-      - name: Upload encrypted backup only
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: GTA6-JKS-encrypted
-          path: ${{ runner.temp }}/gta6-jks.encrypted.json
+          name: GTA6-Guide-Release
+          path: dist/GTA6-Guide-Release.apk
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 14
